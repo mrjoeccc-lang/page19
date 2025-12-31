@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Mellow : True Love Protocol</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Noto+Sans+KR:wght@300;500;700&display=swap');
+
+        :root {
+            --bg-color: #050505;
+            --text-color: #e0e0e0;
+            --accent-color: #ff0055; /* Love/Warning Red */
+            --safe-color: #00ff88; /* High Score Green */
+            --warn-color: #ffaa00; /* Mid Score Yellow */
+            --panel-bg: #111;
+            --border-color: #333;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier Prime', 'Noto Sans KR', monospace;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border: 1px solid var(--accent-color);
+            padding: 10px;
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.3);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background-color: #222;
+            height: 4px;
+            margin-bottom: 30px;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Question Section */
+        .question-box {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 30px 20px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .question-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-color);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            font-size: 0.8rem;
+            padding: 2px 10px;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin: 12px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            padding-left: 20px;
+        }
+
+        .options button:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Result Section - Professional Look */
+        #loading-screen, #result-section {
+            display: none;
+        }
+
+        .analysis-card {
+            background: #0f0f0f;
+            border: 1px solid var(--border-color);
+            padding: 0;
+            text-align: left;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #1a1a1a;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .score-big {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-align: center;
+            margin: 10px 0;
+            text-shadow: 0 0 15px rgba(255, 0, 85, 0.5);
+        }
+
+        .trait-row {
+            margin-bottom: 15px;
+        }
+
+        .trait-label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .trait-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #222;
+        }
+
+        .trait-bar-fill {
+            height: 100%;
+            background: var(--safe-color);
+            width: 0%; /* JS will animate this */
+            transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .result-text {
+            background: #111;
+            border-left: 3px solid var(--accent-color);
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #ddd;
+        }
+
+        .blink {
+            animation: blinker 1s linear infinite;
+        }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        /* Ads */
+        .ad-area {
+            margin-top: 30px;
+            padding: 10px 0;
+            background-color: #000;
+            border-top: 1px dashed #333;
+            width: 100%;
+        }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>SYSTEM : TRUE_LOVE</h1>
+
+        <div id="intro-screen">
+            <p style="color:#aaa; font-size:0.9rem;">TARGET ANALYSIS PROTOCOL v4.2</p>
+            <p style="margin: 30px 0; line-height: 1.6;">
+                그의 행동이 <span style="color:var(--accent-color)">'본능적 희생'</span>인지,<br>
+                단순한 <span style="color:#888">'계산된 호의'</span>인지 진단합니다.<br><br>
+                감정을 배제하고 사실대로 응답하십시오.
+            </p>
+            <button onclick="start()" style="width:100%; padding:20px; background:var(--accent-color); border:none; color:white; font-size:1.1rem; font-weight:bold; cursor:pointer; letter-spacing:1px;">진단 실행 (EXECUTE)</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="progress-container"><div class="progress-bar" id="bar"></div></div>
+            <div class="question-box">
+                <div class="question-badge" id="q-num">Q.01</div>
+                <div id="q-text" class="question-text"></div>
+            </div>
+            <div class="options" id="opt-box"></div>
+        </div>
+
+        <div id="loading-screen">
+            <div style="margin:50px 0; text-align:center;">
+                <p class="blink" style="color:var(--accent-color); font-size:1.2rem;">DATA ANALYZING...</p>
+                <p style="color:#666; font-size:0.8rem; margin-top:10px;">패턴 매칭 중<br>진심 등급 산출 중</p>
+            </div>
+        </div>
+
+        <div id="result-section">
+            <div class="analysis-card">
+                <div class="card-header">
+                    <span style="color:#888; font-size:0.8rem;">DIAGNOSIS REPORT</span>
+                    <span style="color:var(--accent-color); font-size:0.8rem;">● SECURE</span>
+                </div>
+                <div class="card-body">
+                    <div style="text-align:center; color:#888; font-size:0.9rem; margin-bottom:5px;">TOTAL LOYALTY SCORE</div>
+                    <div class="score-big" id="final-score">0%</div>
+                    
+                    <div style="margin-top:30px;">
+                        <div class="trait-row">
+                            <div class="trait-label"><span>희생 정신 (Sacrifice)</span> <span id="s-score">0</span></div>
+                            <div class="trait-bar-bg"><div class="trait-bar-fill" id="bar-s" style="background:var(--accent-color);"></div></div>
+                        </div>
+                        <div class="trait-row">
+                            <div class="trait-label"><span>미래 확신 (Commitment)</span> <span id="c-score">0</span></div>
+                            <div class="trait-bar-bg"><div class="trait-bar-fill" id="bar-c" style="background:var(--warn-color);"></div></div>
+                        </div>
+                        <div class="trait-row">
+                            <div class="trait-label"><span>존중 및 공감 (Respect)</span> <span id="r-score">0</span></div>
+                            <div class="trait-bar-bg"><div class="trait-bar-fill" id="bar-r" style="background:var(--safe-color);"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="result-text">
+                        <strong id="res-title" style="color:white; font-size:1.1rem; display:block; margin-bottom:10px;"></strong>
+                        <span id="res-desc"></span>
+                    </div>
+
+                    <button onclick="location.href='#'" style="margin-top:20px; width:100%; padding:15px; background:var(--panel-bg); border:1px solid var(--accent-color); color:var(--accent-color); font-weight:bold; cursor:pointer;">
+                        [솔루션] 그를 확실히 내 것으로 만들기 >
+                    </button>
+                </div>
+            </div>
+            <button onclick="location.reload()" style="margin-top:15px; background:transparent; border:none; color:#666; text-decoration:underline; cursor:pointer;">다시 검사하기</button>
+        </div>
+
+        <div class="ad-area">
+            <script src="https://ads-partners.coupang.com/g.js"></script>
+            <script>
+                new PartnersCoupang.G({
+                    "id": 934700,
+                    "trackingCode": "AF6743075",
+                    "subId": null,
+                    "template": "carousel",
+                    "width": "100%",
+                    "height": "140"
+                });
+            </script>
+            <div class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+        </div>
+    </div>
+
+    <script>
+        const qData = [
+            // { q: 질문내용, a: 0점답변, b: 10점답변, type: 's'/'c'/'r' (희생/확신/존중) }
+            { q: "당신이 아파서 데이트를 못 할 때?", a: "아쉽다며 푹 쉬라고만 한다", b: "약이나 죽을 사 들고 집 앞에 온다", type: 's' },
+            { q: "그가 피곤한 날, 당신이 보고 싶다 하면?", a: "다음에 보자고 미룬다", b: "잠깐 얼굴이라도 보러 온다", type: 's' },
+            { q: "맛있는 음식이 마지막 한 입 남았을 때?", a: "자기가 먹는다", b: "나에게 양보한다", type: 's' },
+            
+            { q: "미래에 대한 이야기를 할 때?", a: "막연하게 '나중에'라고 한다", b: "구체적인 시기와 계획을 말한다", type: 'c' },
+            { q: "금전적으로 힘든 상황에서 데이트는?", a: "만남 횟수를 줄인다", b: "돈 안 드는 데이트 코스를 짜온다", type: 'c' },
+            { q: "나의 친구나 가족을 대할 때?", a: "어색해하거나 자리를 피한다", b: "잘 보이려 노력하고 챙긴다", type: 'c' },
+            
+            { q: "나의 단점이나 민낯을 봤을 때?", a: "놀리거나 실망한 티를 낸다", b: "그 모습조차 귀여워해 준다", type: 'r' },
+            { q: "싸우고 화해할 때 그의 태도는?", a: "이기려 들거나 회피한다", b: "먼저 대화를 시도하고 사과한다", type: 'r' },
+            { q: "데이트 중 급한 업무 연락이 오면?", a: "나를 방치하고 일에 몰두한다", b: "양해를 구하고 최대한 빨리 끝낸다", type: 'r' },
+            { q: "내가 싫어하는 행동을 지적하면?", a: "몰래 하거나 변명한다", b: "고치려고 노력하는 모습을 보인다", type: 'c' }
+        ];
+
+        let idx = 0;
+        let scores = { s: 0, c: 0, r: 0 }; // Scores for Sacrifice, Commitment, Respect
+
+        function start() {
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('result-section').classList.add('hidden'); // Ensure result is hidden
+            loadQ();
+        }
+
+        function loadQ() {
+            const cur = qData[idx];
+            document.getElementById('q-num').innerText = `Q.${String(idx + 1).padStart(2, '0')}`;
+            document.getElementById('q-text').innerText = cur.q;
+            document.getElementById('bar').style.width = ((idx / qData.length) * 100) + '%';
+            
+            const box = document.getElementById('opt-box');
+            box.innerHTML = '';
+
+            // Option A (0 points)
+            const btn1 = document.createElement('button');
+            btn1.innerText = "A. " + cur.a;
+            btn1.onclick = () => next(0, cur.type);
+
+            // Option B (10 points)
+            const btn2 = document.createElement('button');
+            btn2.innerText = "B. " + cur.b;
+            btn2.onclick = () => next(10, cur.type);
+
+            box.appendChild(btn1);
+            box.appendChild(btn2);
+        }
+
+        function next(point, type) {
+            scores[type] += point;
+            idx++;
+            if(idx < qData.length) {
+                loadQ();
+            } else {
+                finish();
+            }
+        }
+
+        function finish() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('loading-screen').classList.remove('hidden');
+            document.getElementById('loading-screen').style.display = 'block';
+
+            // Fake loading delay for effect
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.display = 'none'; // Force hide via style
+                document.getElementById('loading-screen').classList.add('hidden');
+                showResult();
+            }, 2000);
+        }
+
+        function showResult() {
+            const resultSection = document.getElementById('result-section');
+            resultSection.classList.remove('hidden');
+            resultSection.style.display = 'block'; // Ensure block display
+
+            // Calculate Totals (Max possible: s=30, c=40, r=30 based on qData distribution approx)
+            // Simplified normalization for demo:
+            const sVal = Math.min(100, (scores.s / 30) * 100); 
+            const cVal = Math.min(100, (scores.c / 40) * 100);
+            const rVal = Math.min(100, (scores.r / 30) * 100);
+            
+            const totalScore = scores.s + scores.c + scores.r; // Max 100
+
+            // Update UI Numbers
+            document.getElementById('final-score').innerText = totalScore + "%";
+            
+            // Animate Bars
+            setTimeout(() => {
+                document.getElementById('bar-s').style.width = sVal + "%";
+                document.getElementById('bar-c').style.width = cVal + "%";
+                document.getElementById('bar-r').style.width = rVal + "%";
+            }, 100);
+
+            document.getElementById('s-score').innerText = Math.round(sVal);
+            document.getElementById('c-score').innerText = Math.round(cVal);
+            document.getElementById('r-score').innerText = Math.round(rVal);
+
+            // Set Text
+            const title = document.getElementById('res-title');
+            const desc = document.getElementById('res-desc');
+            const bigScore = document.getElementById('final-score');
+
+            if(totalScore >= 80) {
+                title.innerText = "TYPE S : 유니콘 (The Real One)";
+                desc.innerHTML = "희귀한 <strong>[찐사랑]</strong> 등급입니다.<br>당신을 위해 본능을 거스르고 희생할 준비가 된 사람입니다.<br>분석 결과: <span style='color:#00ff88'>절대 놓치지 마십시오.</span>";
+                bigScore.style.color = "#00ff88"; // Green
+            } else if(totalScore >= 50) {
+                title.innerText = "TYPE B : 일반적 호감 (Normal)";
+                desc.innerHTML = "당신을 좋아하지만, 아직 <strong>[자신이 1순위]</strong>입니다.<br>희생보다는 타협을 선호하는 단계입니다.<br>분석 결과: <span style='color:#ffaa00'>조련과 시간이 필요합니다.</span>";
+                bigScore.style.color = "#ffaa00"; // Yellow
+            } else {
+                title.innerText = "TYPE F : 리스크 (Danger)";
+                desc.innerHTML = "경고: 진지한 관계보다는 <strong>[편의성]</strong>을 추구합니다.<br>당신의 희생만 강요당할 확률이 매우 높습니다.<br>분석 결과: <span style='color:#ff0055'>관계 재고가 시급합니다.</span>";
+                bigScore.style.color = "#ff0055"; // Red
+            }
+        }
+    </script>
+</body>
+</html>
